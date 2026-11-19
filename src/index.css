@@ -1,0 +1,58 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #0e1117;
+  --bg-elev: #151a23;
+  --bg-elev-2: #1b222d;
+  --bg-hover: #212a37;
+  --border: #262f3d;
+  --border-strong: #33405a;
+  --text: #d6dee9;
+  --text-dim: #8b98ab;
+  --text-faint: #5d6b7e;
+  --accent: #5aa9ff;
+  --accent-soft: rgba(90, 169, 255, 0.14);
+  --accent-line: rgba(90, 169, 255, 0.55);
+
+  --key: #7dc4ff;
+  --string: #a8d98a;
+  --number: #e5b567;
+  --boolean: #d19aff;
+  --null: #7d8aa0;
+  --punct: #5d6b7e;
+  --error: #ff6b6b;
+  --error-soft: rgba(255, 107, 107, 0.12);
+
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 8px;
+
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
