@@ -41,6 +41,34 @@ pnpm preview  # preview the production build
 pnpm lint     # oxlint
 ```
 
+## Deploying
+
+The app is a static bundle, so it is published to **Cloudflare Pages** as a
+direct upload of `dist/`. No adapter or base-path configuration is needed.
+
+First-time setup:
+
+```sh
+pnpm exec wrangler login
+pnpm exec wrangler pages project create a-json-viewer --production-branch main
+```
+
+Then every deploy is:
+
+```sh
+pnpm deploy    # pnpm build && wrangler pages deploy
+```
+
+`wrangler.toml` sets the project name and `pages_build_output_dir`, so the
+deploy command needs no arguments. `public/_headers` gives the hashed
+`/assets/*` files a one-year immutable cache and keeps `index.html`
+revalidated.
+
+For push-to-deploy, `.gitea/workflows/deploy.yml` builds and uploads on every
+push to `main`. It needs a Gitea Actions runner plus the `CLOUDFLARE_API_TOKEN`
+and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The Pages project's production
+branch must be `main` for pushes there to become production deployments.
+
 ## Project layout
 
 ```
