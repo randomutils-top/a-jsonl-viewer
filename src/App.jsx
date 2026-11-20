@@ -16,12 +16,6 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-const SAMPLE = [
-  '{"id":1,"name":"Ada Lovelace","active":true,"roles":["admin","dev"],"profile":{"email":"ada@example.com","joined":"2021-03-04"}}',
-  '{"id":2,"name":"Grace Hopper","active":true,"roles":["dev"],"profile":{"email":"grace@example.com","joined":"2019-11-20"}}',
-  '{"id":3,"name":"Alan Turing","active":false,"roles":[],"profile":null}',
-].join('\n')
-
 export default function App() {
   const [rows, setRows] = useState([])
   const [fileName, setFileName] = useState('')
@@ -275,16 +269,6 @@ export default function App() {
               or click to browse · JSONL lines or a single JSON document
             </span>
             <span className="dropzone-actions">
-              <span
-                className="dropzone-sample"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  applyText(SAMPLE, 'sample.jsonl', SAMPLE.length)
-                }}
-              >
-                Load sample data
-              </span>
-              <span className="dropzone-divider">·</span>
               <span
                 className="dropzone-sample"
                 onClick={(event) => {
