@@ -1,0 +1,49 @@
+name: Diagnose runner networking
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Environment
+        run: |
+          set +e
+          echo "GITHUB_SERVER_URL=$GITHUB_SERVER_URL"
+          echo "GITHUB_API_URL=$GITHUB_API_URL"
+          echo "GITHUB_REPOSITORY=$GITHUB_REPOSITORY"
+          echo "GITHUB_REF_NAME=$GITHUB_REF_NAME"
+
+      - name: DNS
+        run: |
+          set +e
+          for host in gitea gitea.epss.net.cn; do
+            echo "--- getent hosts $host"
+            getent hosts "$host" || echo "NO DNS: $host"
+          done
+
+      - name: Ports
+        run: |
+          set +e
+          for url in \
+            http://gitea:3000/ \
+            http://gitea:8080/ \
+            https://gitea:8080/ \
+            http://gitea:3000/api/v1/version \
+            https://gitea.epss.net.cn/api/v1/version
+          do
+            echo "--- $url"
+            curl -sS -m 8 -o /dev/null -w "http=%{http_code} ip=%{remote_ip}\n" "$url" 2>&1 | head -3
+          done
+
+      - name: Git fetch over public URL
+        run: |
+          set +e
+          git init -q probe
+          cd probe
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'oauth2:%s' "$GITHUB_TOKEN" | base64 -w0)" \
+            fetch --depth=2 "https://gitea.epss.net.cn/$GITHUB_REPOSITORY.git" "+refs/heads/$GITHUB_REF_NAME:refs/remotes/origin/$GITHUB_REF_NAME" 2>&1 | tail -5
+          echo "fetch exit: $?"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
