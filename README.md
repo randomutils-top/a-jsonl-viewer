@@ -21,9 +21,15 @@ collapsible JSON.
   closes it. Hold Ctrl, Shift, Alt, or Super/⌘ while clicking to select the
   node without toggling it.
 - **View long strings** — strings over 200 characters get a **View more**
-  button that opens them in a dialog with **Plain text**, **Markdown**, and
-  **HTML** modes (plus copy). Markdown is rendered to React nodes and HTML is
-  sanitized, so string content can never execute scripts.
+  button that opens them in a dialog with **JSON**, **Plain text**,
+  **Markdown**, and **HTML** modes (plus copy). A string containing a JSON
+  object or array opens as pretty-printed JSON, and the row also gets a
+  **Convert to JSON** button next to **View more** that replaces the string
+  with a real, expandable tree node; converted nodes keep an accent colour and
+  a small **converted** badge so the change is visible. Otherwise the dialog
+  falls back to plain text (or Markdown/HTML when the text looks like markup).
+  Markdown is rendered to React nodes and HTML is sanitized, so string content
+  can never execute scripts.
 - **Stable line numbers** that match `JSON.stringify(value, null, 2)` of the
   fully expanded value, so they do not shift when other branches collapse.
 - **Filter** rows by text or source line number.
@@ -69,14 +75,43 @@ push to `main`. It needs a Gitea Actions runner plus the `CLOUDFLARE_API_TOKEN`
 and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The Pages project's production
 branch must be `main` for pushes there to become production deployments.
 
+## Discovery and metadata
+
+The long-form landing copy lives in `src/components/HomeSeo.jsx` and is rendered
+by React in the empty state, so it stays in the DOM after the app mounts. The
+static metadata is in `index.html`: title, description, canonical, Open Graph /
+Twitter tags, and `WebApplication` + `FAQPage` JSON-LD.
+
+Static discovery files live in `public/`:
+
+- `robots.txt` — allows search and AI crawlers and points at the sitemap.
+- `sitemap.xml` — add every public URL; keep it in sync when routes are added.
+- `404.html` — Cloudflare Pages serves this with a real 404 status.
+- `llms.txt` — short map for AI assistants.
+- `og-image.png` / `og-image.svg` — social preview image.
+- `favicon.svg`, `apple-touch-icon.png`, `site.webmanifest`.
+
+When adding client-side routes, remember that a single `index.html` only carries
+the homepage. A direct visit to a new route will hit `404.html` unless that route
+has its own generated HTML (or a Pages fallback). Prerendering each route to
+`dist/<route>/index.html` is the way to keep both Google and non-JS AI crawlers
+happy. Update the canonical, sitemap, and `llms.txt` at the same time.
+
+Regenerate the social image after editing the SVG:
+
+```sh
+rsvg-convert -w 1200 -h 630 public/og-image.svg -o public/og-image.png
+```
+
 ## Project layout
 
 ```
 src/
   App.jsx                      file loading, drop zone, paste handling, row list, toolbar
+  components/HomeSeo.jsx       landing-page copy, format comparison, FAQ
   components/JsonTree.jsx      collapsible, line-numbered JSON tree
   components/PasteDialog.jsx   modal for pasting JSON/JSONL before loading
-  components/StringDialog.jsx  plain-text / Markdown / HTML string dialog
+  components/StringDialog.jsx  plain-text / JSON / Markdown / HTML string dialog
   lib/jsonl.js                 JSON/JSONL parsing and tree building
   lib/markdown.jsx             small Markdown-to-React renderer
   lib/sanitizeHtml.js          allowlist sanitizer for the HTML mode

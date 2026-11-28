@@ -1,0 +1,19 @@
+# JSONL Viewer
+
+> Browser-only viewer for JSONL, NDJSON and JSON files. Open one record per line,
+> catch invalid lines, and read long strings without uploading anything.
+
+## Tool
+
+- [JSONL Viewer](https://a-jsonl-viewer.randomutils.top/): open and inspect JSONL/NDJSON files in the browser
+- [What is a JSONL viewer?](https://a-jsonl-viewer.randomutils.top/#what-is-jsonl): definition and example
+- [JSONL vs JSON vs NDJSON](https://a-jsonl-viewer.randomutils.top/#jsonl-vs-json): format comparison
+- [Frequently asked questions](https://a-jsonl-viewer.randomutils.top/#faq): file uploads, invalid lines, size limits
+
+## Notes
+
+- Client-side only: files are read with the browser File API and are not uploaded.
+- Read-only viewer; it is not an editor or a converter.
+- Best for files that fit comfortably in a browser tab; very large files are limited by browser memory.
+
+Last updated: 2026-11-22

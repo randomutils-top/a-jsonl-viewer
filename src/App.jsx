@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import HomeSeo from './components/HomeSeo.jsx'
 import JsonTree from './components/JsonTree.jsx'
 import PasteDialog from './components/PasteDialog.jsx'
-import { buildTree, describeValue, parseJsonText } from './lib/jsonl.js'
+import { buildTree, describeValue, parseJsonText, pathKey, setValueAtPath } from './lib/jsonl.js'
 import './App.css'
 
 const PREVIEW_LIMIT = 300
@@ -18,6 +19,7 @@ function formatBytes(bytes) {
 
 export default function App() {
   const [rows, setRows] = useState([])
+  const [convertedPaths, setConvertedPaths] = useState(() => new Map())
   const [fileName, setFileName] = useState('')
   const [fileSize, setFileSize] = useState(0)
   const [mode, setMode] = useState('jsonl')
@@ -35,6 +37,7 @@ export default function App() {
   const applyText = useCallback((text, name, size) => {
     const { mode: nextMode, rows: parsed } = parseJsonText(text)
     setRows(parsed)
+    setConvertedPaths(new Map())
     setLoadId((id) => id + 1)
     // Pasted data has no file name; label it after the detected format.
     setFileName(name || `pasted.${nextMode === 'json' ? 'json' : 'jsonl'}`)
@@ -125,6 +128,7 @@ export default function App() {
 
   const clearFile = useCallback(() => {
     setRows([])
+    setConvertedPaths(new Map())
     setFileName('')
     setFileSize(0)
     setMode('jsonl')
@@ -138,6 +142,26 @@ export default function App() {
     setSelection((prev) =>
       prev && prev.rowId === rowId && prev.line === line ? null : { rowId, line },
     )
+  }, [])
+
+  // A string in the tree was converted to JSON: swap it in, remember the path
+  // so the tree can badge the converted node, and refresh the row.
+  const replaceNodeValue = useCallback((rowId, path, value) => {
+    setRows((prev) =>
+      prev.map((row) => {
+        if (row.id !== rowId) return row
+        const nextValue = setValueAtPath(row.value, path, value)
+        return { ...row, value: nextValue, raw: JSON.stringify(nextValue) }
+      }),
+    )
+    setConvertedPaths((prev) => {
+      const key = pathKey(path)
+      const current = prev.get(rowId)
+      if (current?.has(key)) return prev
+      const next = new Map(prev)
+      next.set(rowId, new Set(current).add(key))
+      return next
+    })
   }, [])
 
   const copyRow = useCallback(async (row) => {
@@ -179,7 +203,7 @@ export default function App() {
 
   return (
     <div
-      className={`app${dragging ? ' is-dragging' : ''}`}
+      className={`app${dragging ? ' is-dragging' : ''}${isEmpty ? ' is-landing' : ''}`}
       onDragEnter={onDragEnter}
       onDragOver={(event) => event.preventDefault()}
       onDragLeave={onDragLeave}
@@ -190,7 +214,7 @@ export default function App() {
           <span className="brand-mark">{'{ }'}</span>
           <div>
             <h1>JSONL Viewer</h1>
-            <p>Drop a .json or .jsonl file, or paste JSON, and inspect it.</p>
+            <p>Drop a .jsonl, .ndjson or .json file, or paste JSON. Everything stays in your browser.</p>
           </div>
         </div>
 
@@ -262,24 +286,32 @@ export default function App() {
 
       <main className="content">
         {isEmpty ? (
-          <button type="button" className="dropzone" onClick={() => inputRef.current?.click()}>
-            <span className="dropzone-icon">⇩</span>
-            <span className="dropzone-title">Drop a JSON or JSONL file here</span>
-            <span className="dropzone-sub">
-              or click to browse · JSONL lines or a single JSON document
-            </span>
-            <span className="dropzone-actions">
-              <span
-                className="dropzone-sample"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  setPasteOpen(true)
-                }}
-              >
-                Paste JSON
+          <>
+            <button
+              type="button"
+              id="dropzone"
+              className="dropzone"
+              onClick={() => inputRef.current?.click()}
+            >
+              <span className="dropzone-icon">⇩</span>
+              <span className="dropzone-title">Drop a JSONL or NDJSON file here</span>
+              <span className="dropzone-sub">
+                or click to browse · JSONL lines, NDJSON, or a single JSON document
               </span>
-            </span>
-          </button>
+              <span className="dropzone-actions">
+                <span
+                  className="dropzone-sample"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setPasteOpen(true)
+                  }}
+                >
+                  Paste JSON
+                </span>
+              </span>
+            </button>
+            <HomeSeo />
+          </>
         ) : visibleRows.length === 0 ? (
           <div className="empty-filter">No rows match “{query}”.</div>
         ) : (
@@ -338,6 +370,8 @@ export default function App() {
                           node={tree}
                           selection={selectedLine}
                           onSelect={(line) => handleSelectNode(row.id, line)}
+                          onReplaceValue={(path, value) => replaceNodeValue(row.id, path, value)}
+                          convertedPaths={convertedPaths.get(row.id)}
                         />
                       ) : (
                         <div className="invalid-line">

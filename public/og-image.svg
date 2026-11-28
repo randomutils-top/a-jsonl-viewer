@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0e1117" />
+  <rect width="1200" height="6" fill="#5aa9ff" />
+
+  <rect x="80" y="72" width="96" height="96" rx="20" fill="#151a23" stroke="#33405a" />
+  <text
+    x="128"
+    y="137"
+    text-anchor="middle"
+    font-family="DejaVu Sans Mono, monospace"
+    font-size="40"
+    font-weight="700"
+    fill="#5aa9ff"
+  >{ }</text>
+
+  <text x="204" y="126" font-family="DejaVu Sans, sans-serif" font-size="64" font-weight="700" fill="#d6dee9">JSONL Viewer</text>
+  <text x="204" y="166" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#8b98ab">a-jsonl-viewer.randomutils.top</text>
+
+  <text x="80" y="306" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="700" fill="#d6dee9">View JSON Lines &amp; NDJSON</text>
+  <text x="80" y="362" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="700" fill="#d6dee9">in your browser.</text>
+  <text x="80" y="430" font-family="DejaVu Sans, sans-serif" font-size="26" fill="#8b98ab">One record per line · invalid lines kept · nothing uploaded.</text>
+
+  <text
+    x="1020"
+    y="590"
+    text-anchor="middle"
+    font-family="DejaVu Sans Mono, monospace"
+    font-size="180"
+    font-weight="700"
+    fill="#151a23"
+    opacity="0.9"
+  >{ }</text>
+
+  <text x="80" y="560" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#5d6b7e">Free · no account · client-side</text>
+</svg>

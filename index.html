@@ -3,7 +3,137 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JSONL Viewer</title>
+    <title>JSONL Viewer — View &amp; Explore JSON Lines / NDJSON Online</title>
+    <meta
+      name="description"
+      content="Open JSONL and NDJSON files in your browser. Inspect one record per line, catch invalid lines, and read long strings. No upload, no signup."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://a-jsonl-viewer.randomutils.top/" />
+    <meta name="theme-color" content="#0e1117" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JSONL Viewer" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="JSONL Viewer — View &amp; Explore JSON Lines / NDJSON Online" />
+    <meta
+      property="og:description"
+      content="Inspect JSONL and NDJSON one record at a time. Invalid lines are kept, long strings are readable, and nothing leaves your browser."
+    />
+    <meta property="og:url" content="https://a-jsonl-viewer.randomutils.top/" />
+    <meta property="og:image" content="https://a-jsonl-viewer.randomutils.top/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="JSONL Viewer — view JSON Lines and NDJSON in your browser" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JSONL Viewer — View &amp; Explore JSON Lines / NDJSON Online" />
+    <meta
+      name="twitter:description"
+      content="Inspect JSONL and NDJSON one record at a time. Invalid lines are kept, long strings are readable, and nothing leaves your browser."
+    />
+    <meta name="twitter:image" content="https://a-jsonl-viewer.randomutils.top/og-image.png" />
+    <meta name="twitter:image:alt" content="JSONL Viewer — view JSON Lines and NDJSON in your browser" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://a-jsonl-viewer.randomutils.top/#app",
+            "name": "JSONL Viewer",
+            "url": "https://a-jsonl-viewer.randomutils.top/",
+            "description": "A browser-only viewer for JSONL, NDJSON and JSON files. Inspect one record per line, catch invalid lines, and read long strings without uploading anything.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "One row per JSONL or NDJSON record",
+              "Single JSON documents as an expandable tree",
+              "Stable line numbers matching the pretty-printed output",
+              "Invalid line detection with parse errors",
+              "Long string viewer with plain text, Markdown and sanitized HTML modes",
+              "Client-side processing with no upload"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://a-jsonl-viewer.randomutils.top/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I open a JSONL file?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Drop the file onto the viewer, choose it with the file picker, or paste its contents. The file is parsed in your browser; nothing is uploaded."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the difference between JSONL and NDJSON?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "They are the same format: one JSON value per line. JSONL is the more common name for datasets and logs, while NDJSON is often used for streaming APIs. The viewer treats both the same way."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I open a regular .json file?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. If the file contains one complete JSON value, the viewer shows it as a single expandable document instead of one row per line."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my files uploaded to a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Files are read with the browser File API and parsed in the page. There is no upload endpoint, no account, and no server-side copy."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What happens to invalid JSONL lines?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "They are kept and shown with their JSON parse error, so one broken record does not hide the rest of the file. The line number still points to the original source line."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there a file size limit?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "There is no fixed limit, but the whole file is loaded into browser memory. It is best for files that fit comfortably in a browser tab; very large files may be limited by available memory."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use it to inspect OpenAI fine-tuning data?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. A fine-tuning file is JSONL, so each training example appears as one row. The viewer shows the JSON and any parse errors, but it does not validate the OpenAI message schema specifically."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

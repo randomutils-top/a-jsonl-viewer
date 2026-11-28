@@ -1,0 +1,24 @@
+{
+  "name": "JSONL Viewer",
+  "short_name": "JSONL Viewer",
+  "description": "Open JSONL and NDJSON files in your browser. Inspect one record per line, catch invalid lines, and read long strings.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1117",
+  "theme_color": "#0e1117",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

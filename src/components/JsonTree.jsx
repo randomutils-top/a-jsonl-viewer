@@ -1,8 +1,12 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { parseJsonDocument, pathKey } from '../lib/jsonl.js'
 import StringDialog from './StringDialog.jsx'
 
 /** Strings longer than this are truncated with a "View more" button. */
 const STRING_PREVIEW_LIMIT = 200
+
+/** Path of the root node, shared so memoized nodes keep stable props. */
+const ROOT_PATH = []
 
 /**
  * A single expandable JSON node. Rows are rendered flat — one source line per
@@ -14,6 +18,7 @@ const STRING_PREVIEW_LIMIT = 200
  */
 const TreeNode = memo(function TreeNode({
   node,
+  path,
   depth,
   isLast,
   expanded,
@@ -21,11 +26,18 @@ const TreeNode = memo(function TreeNode({
   selection,
   onSelect,
   onExpandString,
+  onConvertString,
+  convertedPaths,
 }) {
   const open = expanded.has(node.line)
   const hasChildren = node.children !== null && node.children.length > 0
   const isSelected = selection === node.line
   const rowRef = useRef(null)
+  const nodePath = useMemo(
+    () => (node.key === null ? path : [...path, node.key]),
+    [path, node.key],
+  )
+  const isConverted = convertedPaths?.has(pathKey(nodePath)) ?? false
 
   const toggle = useCallback(
     (event) => {
@@ -78,7 +90,9 @@ const TreeNode = memo(function TreeNode({
   const bracket = isArray ? '[' : '{'
   const closing = isArray ? ']' : '}'
   const indent = { paddingLeft: `${depth * 18}px` }
-  const lineClass = `jt-line${isSelected ? ' is-selected' : ''}`
+  const lineClass = `jt-line${isSelected ? ' is-selected' : ''}${
+    isConverted ? ' is-converted' : ''
+  }`
   const label = node.key !== null ? String(node.key) : `line ${node.line}`
 
   let content
@@ -90,6 +104,7 @@ const TreeNode = memo(function TreeNode({
         </span>
         {node.key !== null && <Key name={node.key} />}
         <span className="jt-bracket">{bracket}</span>
+        {isConverted && <ConvertedBadge />}
       </span>
     )
   } else if (hasChildren) {
@@ -102,6 +117,7 @@ const TreeNode = memo(function TreeNode({
         <span className="jt-bracket">{bracket}</span>
         <span className="jt-ellipsis"> … </span>
         <span className="jt-bracket">{closing}</span>
+        {isConverted && <ConvertedBadge />}
         <span className="jt-punctuation">{comma}</span>
       </span>
     )
@@ -113,8 +129,14 @@ const TreeNode = memo(function TreeNode({
         {isPlainObject(node.value) || isArray ? (
           <span className="jt-bracket">{isArray ? '[]' : '{}'}</span>
         ) : (
-          <Value value={node.value} label={label} onExpand={onExpandString} />
+          <Value
+            value={node.value}
+            label={label}
+            onExpand={onExpandString}
+            onConvert={onConvertString && ((next) => onConvertString(next, nodePath, node.line))}
+          />
         )}
+        {isConverted && <ConvertedBadge />}
         <span className="jt-punctuation">{comma}</span>
       </span>
     )
@@ -135,6 +157,7 @@ const TreeNode = memo(function TreeNode({
             <TreeNode
               key={child.line}
               node={child}
+              path={nodePath}
               depth={depth + 1}
               isLast={index === node.children.length - 1}
               expanded={expanded}
@@ -142,6 +165,8 @@ const TreeNode = memo(function TreeNode({
               selection={selection}
               onSelect={onSelect}
               onExpandString={onExpandString}
+              onConvertString={onConvertString}
+              convertedPaths={convertedPaths}
             />
           ))
         : null}
@@ -174,12 +199,21 @@ function Key({ name }) {
   )
 }
 
-function Value({ value, label, onExpand }) {
+function ConvertedBadge() {
+  return (
+    <span className="jt-converted" title="Converted from a string value">
+      converted
+    </span>
+  )
+}
+
+function Value({ value, label, onExpand, onConvert }) {
   if (value === null) return <span className="jt-null">null</span>
   if (typeof value === 'number') return <span className="jt-number">{String(value)}</span>
   if (typeof value === 'boolean') return <span className="jt-boolean">{String(value)}</span>
   if (typeof value === 'string') {
     if (value.length > STRING_PREVIEW_LIMIT) {
+      const json = parseJsonDocument(value)
       return (
         <>
           <span className="jt-string">{JSON.stringify(value.slice(0, STRING_PREVIEW_LIMIT))}</span>
@@ -195,6 +229,19 @@ function Value({ value, label, onExpand }) {
           >
             View more
           </button>
+          {json !== undefined && onConvert && (
+            <button
+              type="button"
+              className="jt-viewmore jt-convert"
+              title="Replace this string with a real JSON node"
+              onClick={(event) => {
+                event.stopPropagation()
+                onConvert(json)
+              }}
+            >
+              Convert to JSON
+            </button>
+          )}
         </>
       )
     }
@@ -210,14 +257,26 @@ function Value({ value, label, onExpand }) {
  * Shift, Alt, or Super/⌘ and clicking selects the node instead of toggling it.
  * The root is expanded on mount, deeper containers start collapsed so rows stay
  * compact until the user drills in. Long strings expose a "View more" button
- * that opens the value in a plain-text / Markdown / HTML dialog.
+ * that opens the value in a plain-text / JSON / Markdown / HTML dialog; strings
+ * holding a JSON object or array also get a "Convert to JSON" button that
+ * replaces them with real, expandable tree nodes.
  *
  * @param {object} props
  * @param {import('../lib/jsonl.js').TreeNode} props.node Root node from `buildTree`.
  * @param {number | null} [props.selection] Line number of the selected node.
  * @param {(line: number) => void} [props.onSelect] Called with a clicked node's line.
+ * @param {(path: Array<string | number>, value: unknown) => void} [props.onReplaceValue]
+ *   Replace the node at `path` with a new JSON value.
+ * @param {Set<string>} [props.convertedPaths] Path keys of nodes that were
+ *   converted from strings, highlighted in the tree.
  */
-export default function JsonTree({ node, selection = null, onSelect }) {
+export default function JsonTree({
+  node,
+  selection = null,
+  onSelect,
+  onReplaceValue,
+  convertedPaths,
+}) {
   const [expanded, setExpanded] = useState(() => new Set([node.line]))
   const [dialog, setDialog] = useState(null)
 
@@ -232,13 +291,26 @@ export default function JsonTree({ node, selection = null, onSelect }) {
 
   const handleSelect = useCallback((line) => onSelect?.(line), [onSelect])
 
-  const handleExpandString = useCallback((value, label) => setDialog({ value, label }), [])
+  const handleExpandString = useCallback(
+    (value, label) => setDialog({ value, label }),
+    [],
+  )
   const closeDialog = useCallback(() => setDialog(null), [])
+
+  // Turn a JSON-looking string node into a real JSON node in the tree.
+  const handleConvert = useCallback(
+    (value, path, line) => {
+      onReplaceValue?.(path, value)
+      setExpanded((prev) => new Set(prev).add(line))
+    },
+    [onReplaceValue],
+  )
 
   return (
     <div className="jt">
       <TreeNode
         node={node}
+        path={ROOT_PATH}
         depth={0}
         isLast={true}
         expanded={expanded}
@@ -246,6 +318,8 @@ export default function JsonTree({ node, selection = null, onSelect }) {
         selection={selection}
         onSelect={handleSelect}
         onExpandString={handleExpandString}
+        onConvertString={onReplaceValue ? handleConvert : undefined}
+        convertedPaths={convertedPaths}
       />
       {dialog && (
         <StringDialog

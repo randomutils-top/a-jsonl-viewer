@@ -79,6 +79,56 @@ export function isContainer(value) {
 }
 
 /**
+ * Try to read a string value as a JSON document. Only objects and arrays are
+ * treated as JSON — scalars such as `123` or `true` are ordinary text and
+ * should not make every string sprout a JSON tab.
+ *
+ * @param {string} value
+ * @returns {unknown} The parsed value, or `undefined` when the string is not a
+ *   JSON object or array.
+ */
+export function parseJsonDocument(value) {
+  const trimmed = value.trim()
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return undefined
+  try {
+    return JSON.parse(trimmed)
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Stable string key for a node path, used to remember which nodes were
+ * converted from string values.
+ *
+ * @param {Array<string | number>} path
+ * @returns {string}
+ */
+export function pathKey(path) {
+  return JSON.stringify(path)
+}
+
+/**
+ * Return a copy of `root` with the value at `path` replaced. Arrays are cloned
+ * as arrays and objects as objects, so React state updates stay immutable.
+ *
+ * @param {unknown} root
+ * @param {Array<string | number>} path Keys from the root to the target node.
+ * @param {unknown} value Replacement value.
+ * @returns {unknown}
+ */
+export function setValueAtPath(root, path, value) {
+  if (path.length === 0) return value
+  const [key, ...rest] = path
+  if (Array.isArray(root)) {
+    const next = root.slice()
+    next[key] = setValueAtPath(root[key], rest, value)
+    return next
+  }
+  return { ...root, [key]: setValueAtPath(root[key], rest, value) }
+}
+
+/**
  * Assign each node the line number it would occupy in the fully expanded
  * pretty-printed output. Line numbers stay stable regardless of which nodes
  * are collapsed, matching `JSON.stringify(value, null, 2)`.

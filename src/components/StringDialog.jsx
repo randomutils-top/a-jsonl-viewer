@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { parseJsonDocument } from '../lib/jsonl.js'
 import { renderMarkdown } from '../lib/markdown.jsx'
 import { sanitizeInto } from '../lib/sanitizeHtml.js'
 
@@ -9,10 +10,12 @@ const MODES = [
 ]
 
 /**
- * Pick the most useful initial mode for a string: markup for HTML, Markdown for
- * documents that look like Markdown, plain text otherwise.
+ * Pick the most useful initial mode for a string: JSON when the text is a JSON
+ * object or array, markup for HTML, Markdown for documents that look like
+ * Markdown, plain text otherwise.
  */
-function detectMode(value) {
+function detectMode(value, json) {
+  if (json !== undefined) return 'json'
   const head = value.trimStart()
   if (
     /^<(?:!doctype|html|head|body|div|p|span|table|section|article|ul|ol|pre|h[1-6])\b/i.test(
@@ -37,8 +40,9 @@ function detectMode(value) {
 
 /**
  * Modal for inspecting one long string value. The same text can be viewed as
- * plain text, rendered Markdown, or sanitized HTML. HTML is sanitized before it
- * is inserted, so untrusted JSON cannot run scripts or load hostile resources.
+ * plain text, pretty-printed JSON (when it holds a JSON object or array),
+ * rendered Markdown, or sanitized HTML. HTML is sanitized before it is
+ * inserted, so untrusted JSON cannot run scripts or load hostile resources.
  *
  * @param {object} props
  * @param {string} props.value
@@ -46,7 +50,12 @@ function detectMode(value) {
  * @param {() => void} props.onClose
  */
 export default function StringDialog({ value, label, onClose }) {
-  const [mode, setMode] = useState(() => detectMode(value))
+  const json = useMemo(() => parseJsonDocument(value), [value])
+  const modes = useMemo(
+    () => (json === undefined ? MODES : [{ id: 'json', label: 'JSON' }, ...MODES]),
+    [json],
+  )
+  const [mode, setMode] = useState(() => detectMode(value, json))
   const [copied, setCopied] = useState(false)
   const htmlRef = useRef(null)
   const closeRef = useRef(null)
@@ -113,25 +122,32 @@ export default function StringDialog({ value, label, onClose }) {
           </button>
         </header>
 
-        <div className="modal-tabs" role="tablist" aria-label="Render mode">
-          {MODES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={mode === item.id}
-              className={`modal-tab${mode === item.id ? ' is-active' : ''}`}
-              onClick={() => setMode(item.id)}
-            >
-              {item.label}
+        <div className="modal-tabs">
+          <div className="modal-tablist" role="tablist" aria-label="Render mode">
+            {modes.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={mode === item.id}
+                className={`modal-tab${mode === item.id ? ' is-active' : ''}`}
+                onClick={() => setMode(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="modal-actions">
+            <button type="button" className="modal-copy" onClick={copy}>
+              {copied ? 'Copied' : 'Copy'}
             </button>
-          ))}
-          <button type="button" className="modal-copy" onClick={copy}>
-            {copied ? 'Copied' : 'Copy'}
-          </button>
+          </div>
         </div>
 
         <div className="modal-body">
+          {mode === 'json' && json !== undefined && (
+            <pre className="modal-pre">{JSON.stringify(json, null, 2)}</pre>
+          )}
           {mode === 'text' && <pre className="modal-pre">{value}</pre>}
           {mode === 'markdown' && <div className="md-body modal-doc">{renderMarkdown(value)}</div>}
           {mode === 'html' && <div className="modal-doc modal-html" ref={htmlRef} />}

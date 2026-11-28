@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found — JSONL Viewer</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-height: 100dvh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #0e1117;
+        color: #d6dee9;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+      }
+      main {
+        max-width: 460px;
+        text-align: center;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 20px;
+        border-radius: 12px;
+        background: rgba(90, 169, 255, 0.14);
+        color: #5aa9ff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 24px;
+      }
+      p {
+        margin: 0 0 24px;
+        color: #8b98ab;
+      }
+      a {
+        display: inline-block;
+        padding: 10px 16px;
+        border: 1px solid rgba(90, 169, 255, 0.55);
+        border-radius: 8px;
+        color: #5aa9ff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a:hover {
+        background: rgba(90, 169, 255, 0.14);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark">{ }</div>
+      <h1>Page not found</h1>
+      <p>The page you asked for does not exist. It may have moved, or the URL may be wrong.</p>
+      <a href="/">Open the JSONL viewer</a>
+    </main>
+  </body>
+</html>
