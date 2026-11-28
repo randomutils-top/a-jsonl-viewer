@@ -69,6 +69,10 @@ Cloudflare's build image ships Node.js 22 and pnpm 10, which satisfy Vite 8 and
 `pnpm-lock.yaml` (lockfile v9). `public/_headers` gives the hashed `/assets/*`
 files a one-year immutable cache and keeps `index.html` revalidated.
 
+`.node-version` pins Node 22 for the build image. Do not add a `.tool-versions`
+file: Pages runs `asdf install` from it and ends up on a Node version that has
+no `pnpm` shim, so the build fails before `pnpm install` runs.
+
 The site is served from <https://ajv.randomutils.top>, with
 <https://a-jsonl-viewer.pages.dev> as the Pages hostname. Branches other than
 `main` and pull requests get preview deployments.
