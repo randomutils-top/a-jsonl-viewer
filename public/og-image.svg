@@ -14,7 +14,7 @@
   >{ }</text>
 
   <text x="204" y="126" font-family="DejaVu Sans, sans-serif" font-size="64" font-weight="700" fill="#d6dee9">JSONL Viewer</text>
-  <text x="204" y="166" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#8b98ab">a-jsonl-viewer.randomutils.top</text>
+  <text x="204" y="166" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#8b98ab">ajv.randomutils.top</text>
 
   <text x="80" y="306" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="700" fill="#d6dee9">View JSON Lines &amp; NDJSON</text>
   <text x="80" y="362" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="700" fill="#d6dee9">in your browser.</text>

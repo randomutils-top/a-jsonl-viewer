@@ -21,4 +21,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://a-jsonl-viewer.randomutils.top/sitemap.xml
+Sitemap: https://ajv.randomutils.top/sitemap.xml

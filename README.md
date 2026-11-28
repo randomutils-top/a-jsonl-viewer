@@ -49,31 +49,32 @@ pnpm lint     # oxlint
 
 ## Deploying
 
-The app is a static bundle, so it is published to **Cloudflare Pages** as a
-direct upload of `dist/`. No adapter or base-path configuration is needed.
+The app is a static bundle, so it is published to **Cloudflare Pages** with
+[Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/):
+every push to `main` builds and deploys automatically. No adapter or base-path
+configuration is needed.
 
-First-time setup:
+Project settings (Cloudflare dashboard → Workers & Pages → `a-jsonl-viewer` →
+Settings → Build):
 
-```sh
-pnpm exec wrangler login
-pnpm exec wrangler pages project create a-json-viewer --production-branch main
-```
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `pnpm build` |
+| Build output directory | `dist` |
+| Root directory | `/` |
 
-Then every deploy is:
+Cloudflare's build image ships Node.js 22 and pnpm 10, which satisfy Vite 8 and
+`pnpm-lock.yaml` (lockfile v9). `public/_headers` gives the hashed `/assets/*`
+files a one-year immutable cache and keeps `index.html` revalidated.
 
-```sh
-pnpm deploy    # pnpm build && wrangler pages deploy
-```
+The site is served from <https://ajv.randomutils.top>, with
+<https://a-jsonl-viewer.pages.dev> as the Pages hostname. Branches other than
+`main` and pull requests get preview deployments.
 
-`wrangler.toml` sets the project name and `pages_build_output_dir`, so the
-deploy command needs no arguments. `public/_headers` gives the hashed
-`/assets/*` files a one-year immutable cache and keeps `index.html`
-revalidated.
-
-For push-to-deploy, `.gitea/workflows/deploy.yml` builds and uploads on every
-push to `main`. It needs a Gitea Actions runner plus the `CLOUDFLARE_API_TOKEN`
-and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The Pages project's production
-branch must be `main` for pushes there to become production deployments.
+Git-integrated projects cannot accept direct uploads (`wrangler pages deploy`),
+so there is no `pnpm deploy` script and no CI workflow to maintain.
 
 ## Discovery and metadata
 

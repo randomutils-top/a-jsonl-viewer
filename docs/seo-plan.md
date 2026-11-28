@@ -1,7 +1,11 @@
 # SEO & AI-discovery plan — JSONL Viewer
 
-Status: draft · Started 2026-11-20 · Updated 2026-11-22
-Site: https://a-jsonl-viewer.randomutils.top
+Status: draft · Started 2026-11-20 · Updated 2026-11-28
+Site: https://ajv.randomutils.top
+
+> **2026-11-28:** the site moved to `ajv.randomutils.top` and Cloudflare Pages
+> now builds from GitHub (`a-jsonl-viewer` project). Host strings below are kept
+> as the historical record; the canonical host is the one above.
 
 **Phase 0 progress (2026-11-22):** done — title/description/canonical/OG/Twitter,
 `WebApplication` + `FAQPage` JSON-LD, `robots.txt`, `sitemap.xml`, `404.html`,

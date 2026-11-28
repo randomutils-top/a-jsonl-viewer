@@ -5,10 +5,10 @@
 
 ## Tool
 
-- [JSONL Viewer](https://a-jsonl-viewer.randomutils.top/): open and inspect JSONL/NDJSON files in the browser
-- [What is a JSONL viewer?](https://a-jsonl-viewer.randomutils.top/#what-is-jsonl): definition and example
-- [JSONL vs JSON vs NDJSON](https://a-jsonl-viewer.randomutils.top/#jsonl-vs-json): format comparison
-- [Frequently asked questions](https://a-jsonl-viewer.randomutils.top/#faq): file uploads, invalid lines, size limits
+- [JSONL Viewer](https://ajv.randomutils.top/): open and inspect JSONL/NDJSON files in the browser
+- [What is a JSONL viewer?](https://ajv.randomutils.top/#what-is-jsonl): definition and example
+- [JSONL vs JSON vs NDJSON](https://ajv.randomutils.top/#jsonl-vs-json): format comparison
+- [Frequently asked questions](https://ajv.randomutils.top/#faq): file uploads, invalid lines, size limits
 
 ## Notes
 
